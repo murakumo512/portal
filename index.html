@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Mardonius Riel</title>
+    <script>
+      (function() {
+        var p = (window.location.pathname || '').toLowerCase();
+        if (p.indexOf('/nikah') !== -1) {
+          document.title = 'Ado & Adinda — The Wedding';
+        } else if (p.indexOf('/adin') !== -1 || p.indexOf('dinda') !== -1) {
+          document.title = 'Adinda Permatasiwi';
+        } else if (p.indexOf('/admin') !== -1) {
+          document.title = 'CMS Admin';
+        } else if (p === '/' || p === '') {
+          document.title = 'Portal — Ado & Dinda';
+        } else {
+          document.title = 'Mardonius Riel';
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23E8F0EA' stroke='%232D6A4F' stroke-width='6'/><text x='50' y='66' font-size='50' text-anchor='middle'>⚡</text></svg>" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Great+Vibes&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Kalam:wght@300;400;700&family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      body {
+        font-family: 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+      }
+      .font-doodle {
+        font-family: 'Caveat', cursive;
+      }
+      .font-mono-code {
+        font-family: 'JetBrains Mono', monospace;
+      }
+            /* Lusion-style buttery smooth momentum scrolling (Lenis) */
+      html.lenis, html.lenis body {
+        height: auto;
+      }
+      .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+      }
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+      .lenis.lenis-smooth iframe {
+        pointer-events: none;
+      }
+      /* Custom clean, readable scrollbar for textareas and scroll containers */
+      textarea, [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+      textarea::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      textarea::-webkit-scrollbar-track {
+        background: #F5F5F0;
+        border-radius: 6px;
+      }
+      textarea::-webkit-scrollbar-thumb {
+        background: #A8A29E;
+        border-radius: 6px;
+      }
+      textarea::-webkit-scrollbar-thumb:hover {
+        background: #78716C;
+      }
+      /* Sketchbook dot-grid subtle background */
+      .bg-doodle-grid {
+        background-image: radial-gradient(rgba(120, 113, 108, 0.16) 1.25px, transparent 1.25px);
+        background-size: 22px 22px;
+      }
+      /* Hand-drawn Neo-Pastel Card Shadow */
+      .doodle-shadow {
+        box-shadow: 5px 5px 0px rgba(68, 64, 60, 0.12);
+      }
+      .doodle-shadow-lg {
+        box-shadow: 8px 8px 0px rgba(68, 64, 60, 0.14);
+      }
+      .doodle-shadow-accent {
+        box-shadow: 6px 6px 0px var(--doodle-shadow-color, rgba(116, 159, 130, 0.35));
+      }
+      /* EmptyWork signature note rotation & scale */
+      .ew-note-tilt {
+        transform: rotate(-2deg);
+        transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .ew-note-tilt:hover {
+        transform: rotate(0deg) scale(1.04);
+      }
+      .ew-proto-tilt {
+        transition: all 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .ew-proto-tilt:hover {
+        transform: scale(1.03);
+      }
+      /* Floating doodle animation */
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-8px) rotate(3deg); }
+      }
+      @keyframes floatReverse {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(7px) rotate(-3deg); }
+      }
+      @keyframes pulseBlob {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+      }
+      .animate-float-slow {
+        animation: floatSlow 5s ease-in-out infinite;
+      }
+      .animate-float-reverse {
+        animation: floatReverse 6s ease-in-out infinite;
+      }
+      .animate-pulse-blob {
+        animation: pulseBlob 8s ease-in-out infinite;
+      }
+      @keyframes driftDiagonal {
+        0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+        50% { transform: translate(10px, -10px) rotate(4deg); }
+      }
+      @keyframes twinkle {
+        0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.45; }
+        50% { transform: scale(1.18) rotate(12deg); opacity: 0.95; }
+      }
+      @keyframes wiggleSlow {
+        0%, 100% { transform: rotate(-4deg) translateY(0px); }
+        50% { transform: rotate(4deg) translateY(-4px); }
+      }
+      @keyframes spinSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .animate-drift-diagonal {
+        animation: driftDiagonal 7s ease-in-out infinite;
+      }
+      .animate-twinkle {
+        animation: twinkle 3.6s ease-in-out infinite;
+      }
+      .animate-wiggle-slow {
+        animation: wiggleSlow 4.5s ease-in-out infinite;
+      }
+      .animate-spin-slow {
+        animation: spinSlow 24s linear infinite;
+      }
+      @keyframes driftCloud {
+        0%, 100% { transform: translateX(0px) translateY(0px); }
+        50% { transform: translateX(18px) translateY(-5px); }
+      }
+      @keyframes flyPaperPlane {
+        0%, 100% { transform: translate(0px, 0px) rotate(-3deg); }
+        35% { transform: translate(14px, -11px) rotate(3deg); }
+        70% { transform: translate(5px, -16px) rotate(-1deg); }
+      }
+      @keyframes swingPendulum {
+        0%, 100% { transform: rotate(-7deg) translateY(0px); }
+        50% { transform: rotate(7deg) translateY(-6px); }
+      }
+      @keyframes floatUpGentle {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-13px) scale(1.06); }
+      }
+      @keyframes popSparkle {
+        0%, 100% { transform: scale(0.78) rotate(0deg); opacity: 0.55; }
+        50% { transform: scale(1.22) rotate(18deg); opacity: 1; }
+      }
+      .animate-drift-cloud {
+        animation: driftCloud 9s ease-in-out infinite;
+      }
+      .animate-fly-plane {
+        animation: flyPaperPlane 6.5s ease-in-out infinite;
+      }
+      .animate-swing-doodle {
+        animation: swingPendulum 4.8s ease-in-out infinite;
+      }
+      .animate-float-gentle {
+        animation: floatUpGentle 5.2s ease-in-out infinite;
+      }
+      .animate-pop-sparkle {
+        animation: popSparkle 3.1s ease-in-out infinite;
+      }
+      .doodle-speed-santai * {
+        animation-duration: 9s !important;
+      }
+      .doodle-speed-lincah * {
+        animation-duration: 2.8s !important;
+      }
+      /* Crisp Native HD Image Rendering + Laptop Hover Zoom (No Blur / No Resolution Drop) */
+      .hd-photo-crisp {
+        image-rendering: auto;
+        image-rendering: high-quality;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .laptop-hd-avatar-slot {
+          position: relative;
+          z-index: 10;
+        }
+        .laptop-hd-avatar-slot:hover {
+          z-index: 40;
+        }
+        .laptop-hd-zoom-card {
+          transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease;
+        }
+        .laptop-hd-zoom-card:hover {
+          transform: translateY(-6px) rotate(0deg) scale(var(--hd-hover-scale, 1.28)) !important;
+          box-shadow: 0 22px 42px -12px rgba(28, 25, 23, 0.32), 6px 6px 0px rgba(28, 25, 23, 0.9) !important;
+        }
+        .laptop-hd-polaroid-zoom {
+          transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 380ms ease;
+        }
+        .laptop-hd-polaroid-zoom:hover {
+          z-index: 35;
+          transform: translateY(-6px) rotate(0deg) scale(var(--hd-polaroid-scale, 1.09)) !important;
+          box-shadow: 0 24px 48px -12px rgba(28, 25, 23, 0.28), 8px 8px 0px rgba(68, 64, 60, 0.22) !important;
+        }
+      }
+      /* Print styles for CV Modal */
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        #printable-cv-area, #printable-cv-area * {
+          visibility: visible;
+        }
+        #printable-cv-area {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          box-shadow: none !important;
+          border: none !important;
+        }
+      }
+    </style>
+      <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  </head>
+  <body class="bg-[#FDFBF7] text-stone-800 antialiased selection:bg-stone-800 selection:text-amber-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
