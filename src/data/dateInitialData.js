@@ -1,0 +1,52 @@
+export const INITIAL_DATE_DATA = {
+  ask: {
+    illustrationMode: 'bear',
+    customImageUrl: '',
+    title: 'Mau ngedate sama aku ga?',
+    subtitle: 'plis bilang iya, nanti aku traktir yang enak-enak 🥺💙',
+    yesLabel: 'Iya mau! 💙',
+    noLabel: 'Gamau 😜',
+    hints: [
+      'Eh kok lari? 😜',
+      'Yakin gamau? 🥺',
+      'Tombolnya ga bisa diklik tuhh~',
+      'Udah pencet Iya ajaa 💙',
+      'Plissss 🥺👉👈',
+    ],
+  },
+  form: {
+    title: 'Yeay! Kapan & ke mana nih?',
+    subtitle: 'Isi jadwalnya yaa biar aku siap-siap rapi ✨',
+    dateLabel: 'Tanggal',
+    datePresets: ['Besok', 'Sabtu ini', 'Minggu ini'],
+    timeLabel: 'Jam',
+    timePresets: ['11:00', '15:00', '18:30', '19:30'],
+    placeLabel: 'Mau ngapain / ke mana?',
+    placePresets: [
+      '☕ Ngopi cantik',
+      '🍜 Makan enak',
+      '🎬 Nonton bioskop',
+      '🌅 Jalan sore',
+      '🛍️ Muter-muter mall',
+    ],
+    placePlaceholder: 'Atau tulis tempat/aktivitas maumu di sini...',
+    noteLabel: 'Catatan / Request spesial',
+    notePlaceholder: 'Tulis aja mau makan apa, dijemput jam berapa, atau pesan lucu buat aku...',
+    submitLabel: 'Jadiin Tiket Date! 🎫',
+  },
+  ticket: {
+    title: 'Tiket Date Resmi Kita! 💙',
+    subtitle: 'Screenshot atau langsung kirim ke WhatsApp aku ya biar ga lupa~',
+    whatsappNumber: '6281234567890',
+    whatsappLabel: 'Kirim ke WhatsApp 💬',
+    whatsappTemplate:
+      '🎫 *TIKET DATE RESMI KITA* 💙\n📅 Tanggal: {tanggal}\n⏰ Jam: {jam}\n📍 Ngapain: {aktivitas}\n💌 Catatan: {catatan}\n\nSiap-siap yaa! ✨',
+    copyLabel: 'Salin Tiket 📋',
+    backLabel: 'Ubah jawaban ✏️',
+  },
+  seo: {
+    tabTitle: 'Psst... ada pertanyaan buat kamu 💙',
+    ogTitle: 'Psst... ada pertanyaan buat kamu 💙',
+    ogDescription: 'Coba buka bentar deh, ada sesuatu yang pengen aku tanyain 🥺✨',
+  },
+};

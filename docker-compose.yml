@@ -1,0 +1,25 @@
+services:
+  portfolio:
+    build: .
+    container_name: portfolio_app
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+    environment:
+      - PORT=8080
+      - MONGO_URI=mongodb://portfolio_mongodb:27017/portfolio_nosql
+    volumes:
+      - portfolio_uploads:/app/uploads
+    depends_on:
+      - portfolio_mongodb
+
+  portfolio_mongodb:
+    image: public.ecr.aws/docker/library/mongo:4.4
+    container_name: portfolio_mongodb
+    restart: unless-stopped
+    volumes:
+      - portfolio_mongo_data:/data/db
+
+volumes:
+  portfolio_uploads:
+  portfolio_mongo_data:

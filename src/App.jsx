@@ -58,8 +58,11 @@ import { WeddingApp } from './components/WeddingApp';
 import { WeddingAdminCMS } from './components/WeddingAdminCMS';
 import { PortalWelcomePage } from './components/PortalWelcomePage';
 import { PortalAdminCMS } from './components/PortalAdminCMS';
+import { DateInvitePage } from './components/DateInvitePage';
+import { DateAdminCMS } from './components/DateAdminCMS';
 import { INITIAL_WEDDING_DATA } from './data/weddingInitialData';
 import { INITIAL_PORTAL_DATA, DEFAULT_SITE_SETTINGS } from './data/portalInitialData';
+import { INITIAL_DATE_DATA } from './data/dateInitialData';
 
 // ============================================================================
 // 1. CURATED WARM PASTEL COLOR SCHEMES
@@ -1282,6 +1285,7 @@ export default function App() {
   const [routePath, setRoutePath] = useState(() => {
     const p = window.location.pathname.toLowerCase();
     if (p.startsWith('/nikah')) return '/nikah';
+    if (p.startsWith('/date')) return '/date';
     if (p === '/admin') return '/admin';
     if (p.startsWith('/adin')) return '/adin';
     if (p.startsWith('/ado')) return '/ado';
@@ -1385,6 +1389,18 @@ export default function App() {
       }
     } catch (e) {}
     return INITIAL_PORTAL_DATA;
+  });
+
+  // Secret Date Invite Page State (/date)
+  const [dateData, setDateData] = useState(() => {
+    try {
+      const saved = localStorage.getItem('date_invite_data_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && (parsed.ask || parsed.form)) return parsed;
+      }
+    } catch (e) {}
+    return INITIAL_DATE_DATA;
   });
 
   // Global Enable / Disable Website Visibility Settings
@@ -1557,6 +1573,9 @@ export default function App() {
     if (routePath.startsWith('/nikah')) {
       title = 'Ado & Dinda — The Wedding';
       iconSvg = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="%23FEF3C7" stroke="%23D97706" stroke-width="6"/><text x="50" y="66" font-size="50" text-anchor="middle">💍</text></svg>`;
+    } else if (routePath.startsWith('/date')) {
+      title = dateData?.seo?.tabTitle?.trim() || 'Psst... ada pertanyaan buat kamu 💙';
+      iconSvg = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="%23EAF2FC" stroke="%234A7BD0" stroke-width="6"/><text x="50" y="66" font-size="50" text-anchor="middle">💙</text></svg>`;
     } else if (routePath === '/') {
       title = portalData?.seo?.tabTitle?.trim() || 'Portal — Ado & Dinda';
       iconSvg = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="%23FDFBF7" stroke="%231C1917" stroke-width="6"/><text x="50" y="66" font-size="50" text-anchor="middle">💌</text></svg>`;
@@ -1567,6 +1586,8 @@ export default function App() {
         ? (adindaData?.profile?.tabTitle || adindaData?.profile?.name || 'Adinda Permatasiwi')
         : adminProfileTarget === 'nikah'
         ? 'Undangan Pernikahan'
+        : adminProfileTarget === 'date'
+        ? 'Ajakan Date (/date)'
         : 'Portal Utama';
       title = `CMS Admin — ${targetName}`;
       iconSvg = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="%23F5F5F4" stroke="%231C1917" stroke-width="6"/><text x="50" y="65" font-size="50" text-anchor="middle">⚙️</text></svg>`;
@@ -1626,6 +1647,8 @@ export default function App() {
         }
         if (p === '/admin') {
           setRoutePath('/admin');
+        } else if (p.startsWith('/date')) {
+          setRoutePath('/date');
         } else if (p.startsWith('/adin') || p.includes('dinda')) {
           setRoutePath('/adin');
           setActivePerson('adinda');
@@ -1739,6 +1762,9 @@ export default function App() {
         if (bundle.portal && (bundle.portal.hero || bundle.portal.avatars)) {
           setPortalData(bundle.portal);
         }
+        if (bundle.dateInvite && (bundle.dateInvite.ask || bundle.dateInvite.form)) {
+          setDateData(bundle.dateInvite);
+        }
         if (bundle.siteSettings && typeof bundle.siteSettings === 'object') {
           setSiteSettings({ ...DEFAULT_SITE_SETTINGS, ...bundle.siteSettings });
         }
@@ -1764,6 +1790,12 @@ export default function App() {
       localStorage.setItem('portal_data_clean_v1', JSON.stringify(portalData));
     } catch (e) {}
   }, [portalData]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('date_invite_data_v1', JSON.stringify(dateData));
+    } catch (e) {}
+  }, [dateData]);
 
   useEffect(() => {
     try {
@@ -1794,8 +1826,8 @@ export default function App() {
     showToast('Pengaturan status & pesan website tersimpan ke MongoDB!');
   };
 
-  // Persist to MongoDB Backend (Supports Riel, Adinda, Wedding, Portal & Site Visibility)
-  const saveToBackend = async (nextRielData, nextAdindaData, nextWeddingData = null, nextPortalData = null, silent = false, nextSiteSettings = null) => {
+  // Persist to MongoDB Backend (Supports Riel, Adinda, Wedding, Portal, DateInvite & Site Visibility)
+  const saveToBackend = async (nextRielData, nextAdindaData, nextWeddingData = null, nextPortalData = null, silent = false, nextSiteSettings = null, nextDateData = null) => {
     if (typeof nextWeddingData === 'boolean') {
       silent = nextWeddingData;
       nextWeddingData = null;
@@ -1814,6 +1846,12 @@ export default function App() {
       setPortalData(nextPortalData);
       try {
         localStorage.setItem('portal_data_clean_v1', JSON.stringify(nextPortalData));
+      } catch (e) {}
+    }
+    if (nextDateData) {
+      setDateData(nextDateData);
+      try {
+        localStorage.setItem('date_invite_data_v1', JSON.stringify(nextDateData));
       } catch (e) {}
     }
     if (nextSiteSettings) {
@@ -1841,6 +1879,7 @@ export default function App() {
         adinda: nextAdindaData || adindaData,
         wedding: nextWeddingData || weddingData,
         portal: nextPortalData || portalData,
+        dateInvite: nextDateData || dateData,
         siteSettings: nextSiteSettings || siteSettings
       };
       setFullBundle(payload);
@@ -2167,6 +2206,21 @@ export default function App() {
   };
 
   // ==========================================================================
+  // RENDER: /date ROUTE (SECRET CUTE DATE INVITATION PAGE)
+  // ==========================================================================
+  if (routePath.startsWith('/date')) {
+    if (siteSettings.date === false) {
+      return renderDisabledSiteNotice('💙 Ajakan Date (/date)');
+    }
+    return (
+      <DateInvitePage
+        dateData={dateData}
+        fallbackWaPhone={data?.profile?.phone || ''}
+      />
+    );
+  }
+
+  // ==========================================================================
   // RENDER: /nikah ROUTE (WEDDING INVITATION WEBSITE)
   // ==========================================================================
   if (routePath.startsWith('/nikah')) {
@@ -2233,7 +2287,7 @@ export default function App() {
           <div className="max-w-6xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-xl ${theme.primaryBtn} flex items-center justify-center font-black text-lg border-2 border-stone-800 doodle-shadow`}>
-                {adminProfileTarget === 'riel' ? 'MR' : adminProfileTarget === 'adinda' ? 'AP' : adminProfileTarget === 'nikah' ? '💍' : '🏠'}
+                {adminProfileTarget === 'riel' ? 'MR' : adminProfileTarget === 'adinda' ? 'AP' : adminProfileTarget === 'nikah' ? '💍' : adminProfileTarget === 'date' ? '💙' : '🏠'}
               </div>
               <div>
                 <h1 className="font-extrabold text-stone-900 text-base sm:text-lg flex items-center gap-2">
@@ -2245,6 +2299,8 @@ export default function App() {
                       ? '🌸 Adinda Permatasiwi (Dinda)'
                       : adminProfileTarget === 'nikah'
                       ? '💍 Undangan Nikah (/nikah)'
+                      : adminProfileTarget === 'date'
+                      ? '💙 Ajakan Date (/date)'
                       : '🏠 Portal Utama (/)'}
                   </span>
                 </h1>
@@ -2410,12 +2466,13 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
                 {[
                   { key: 'portal', label: 'Portal Utama', path: '/', emoji: '🏠' },
                   { key: 'nikah', label: 'Undangan Nikah', path: '/nikah', emoji: '💍' },
                   { key: 'ado', label: 'Portofolio Ado', path: '/ado', emoji: '⚡' },
-                  { key: 'adin', label: 'Portofolio Dinda', path: '/adin', emoji: '🌸' }
+                  { key: 'adin', label: 'Portofolio Dinda', path: '/adin', emoji: '🌸' },
+                  { key: 'date', label: 'Ajakan Date', path: '/date', emoji: '💙' }
                 ].map((site) => {
                   const isOn = siteSettings[site.key] !== false;
                   return (
@@ -2569,10 +2626,59 @@ export default function App() {
                     {siteSettings.portal !== false ? 'Aktif' : 'Off'}
                   </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminProfileTarget('date');
+                    setAdminTab('date_main');
+                  }}
+                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer flex items-center gap-2 ${
+                    adminProfileTarget === 'date'
+                      ? 'bg-sky-600 text-white border-2 border-stone-900 doodle-shadow'
+                      : 'bg-stone-100 text-stone-700 hover:text-stone-900 hover:bg-stone-200'
+                  }`}
+                >
+                  <span>💙 Ajakan Date (/date)</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-black ${siteSettings.date !== false ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'}`}>
+                    {siteSettings.date !== false ? 'Aktif' : 'Off'}
+                  </span>
+                </button>
               </div>
 
               <div className="flex items-center gap-2 self-end md:self-auto">
-                {adminProfileTarget === 'portal' ? (
+                {adminProfileTarget === 'date' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm('Reset seluruh isi halaman /date ke format awal?')) {
+                          saveToBackend(data, adindaData, weddingData, portalData, false, siteSettings, INITIAL_DATE_DATA);
+                          showToast('Data /date di-reset ke default.');
+                        }
+                      }}
+                      className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-stone-800 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reset /date</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.open('/date', '_blank')}
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white border-2 border-stone-800 doodle-shadow flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Preview /date ↗</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => saveToBackend(data, adindaData, weddingData, portalData, false, siteSettings, dateData)}
+                      className="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white border-2 border-stone-900 doodle-shadow flex items-center gap-2 cursor-pointer"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>Simpan /date</span>
+                    </button>
+                  </>
+                ) : adminProfileTarget === 'portal' ? (
                   <>
                     <button
                       type="button"
@@ -2671,8 +2777,15 @@ export default function App() {
               </div>
             </div>
 
-            {/* Admin Content for Portal vs Wedding vs Portfolios */}
-            {adminProfileTarget === 'portal' ? (
+            {/* Admin Content for Portal vs Wedding vs Date vs Portfolios */}
+            {adminProfileTarget === 'date' ? (
+              <DateAdminCMS
+                dateData={dateData}
+                setDateData={setDateData}
+                saveDateToBackend={(next) => saveToBackend(data, adindaData, weddingData, portalData, false, siteSettings, next || dateData)}
+                showToast={showToast}
+              />
+            ) : adminProfileTarget === 'portal' ? (
               <PortalAdminCMS
                 portalData={portalData}
                 setPortalData={setPortalData}

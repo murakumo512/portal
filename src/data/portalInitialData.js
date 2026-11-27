@@ -101,6 +101,7 @@ export const DEFAULT_SITE_SETTINGS = {
   nikah: true,
   ado: true,
   adin: true,
+  date: true,
   redirectWhenPortalDisabled: false,
   disabledTitle: 'Website Sedang Dinonaktifkan',
   disabledMessage: 'Halaman ini sementara dinonaktifkan oleh pemiliknya. Silakan kunjungi website lain yang sedang aktif di bawah ini.',
@@ -114,6 +115,7 @@ export function isPathEnabled(targetPath, siteSettings = DEFAULT_SITE_SETTINGS) 
   if (clean.startsWith('/nikah')) return s.nikah !== false;
   if (clean.startsWith('/ado')) return s.ado !== false;
   if (clean.startsWith('/adin')) return s.adin !== false;
+  if (clean.startsWith('/date')) return s.date !== false;
   if (clean === '/' || clean === '') return s.portal !== false;
   return true;
 }

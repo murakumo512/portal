@@ -52,6 +52,57 @@ app.put('/api/portfolio/:key', async (req, res) => {
   }
 });
 
+// Date responses endpoints (stores /date submissions in MongoDB under key 'date_responses')
+app.get('/api/date-responses', async (req, res) => {
+  try {
+    const doc = await PortfolioDoc.findOne({ key: 'date_responses' }).lean();
+    res.json(Array.isArray(doc?.data) ? doc.data : []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/date-responses', async (req, res) => {
+  try {
+    const entry = {
+      id: `date_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      date: String(req.body?.date || ''),
+      dateReadable: String(req.body?.dateReadable || ''),
+      time: String(req.body?.time || ''),
+      activity: String(req.body?.activity || ''),
+      note: String(req.body?.note || ''),
+      createdAt: new Date().toISOString(),
+    };
+    const doc = await PortfolioDoc.findOne({ key: 'date_responses' });
+    const existing = Array.isArray(doc?.data) ? doc.data : [];
+    const next = [entry, ...existing].slice(0, 100);
+    await PortfolioDoc.findOneAndUpdate(
+      { key: 'date_responses' },
+      { $set: { key: 'date_responses', personKey: 'date_responses', data: next } },
+      { upsert: true, new: true }
+    );
+    res.json({ ok: true, entry });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/date-responses/:id', async (req, res) => {
+  try {
+    const doc = await PortfolioDoc.findOne({ key: 'date_responses' });
+    const existing = Array.isArray(doc?.data) ? doc.data : [];
+    const next = existing.filter((item) => item.id !== req.params.id);
+    await PortfolioDoc.findOneAndUpdate(
+      { key: 'date_responses' },
+      { $set: { key: 'date_responses', personKey: 'date_responses', data: next } },
+      { upsert: true, new: true }
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Upload endpoint
 const storage = multer.diskStorage({
   destination: (_, __, cb) => cb(null, uploadDir),
@@ -101,7 +152,7 @@ function toAbsoluteUrl(baseOrigin, maybeRelative) {
   return `${baseOrigin}${cleanPath}`;
 }
 
-// SPA fallback + Dynamic OpenGraph Meta Tags for WhatsApp / Social Previews (/nikah?to=NamaTamu, /ado, /adin, /)
+// SPA fallback + Dynamic OpenGraph Meta Tags for WhatsApp / Social Previews (/nikah?to=NamaTamu, /ado, /adin, /date, /)
 app.get('*', async (req, res) => {
   try {
     const htmlTemplate = getIndexTemplate();
@@ -146,6 +197,10 @@ app.get('*', async (req, res) => {
       metaTitle = `${p.name || 'Mardonius Riel'} — Portofolio`;
       metaDesc = p.headline || p.tagline || 'Onsite Network Engineer Portfolio.';
       metaImage = toAbsoluteUrl(baseOrigin, p.avatarUrl || '/uploads/riel-avatar.jpg');
+    } else if (pathname.startsWith('/date')) {
+      const dSeo = bundle.dateInvite?.seo || {};
+      metaTitle = dSeo.ogTitle || dSeo.tabTitle || 'Psst... ada pertanyaan buat kamu 💙';
+      metaDesc = dSeo.ogDescription || 'Coba buka bentar deh, ada sesuatu yang pengen aku tanyain 🥺✨';
     } else if (pathname.startsWith('/admin')) {
       metaTitle = 'CMS Admin — Ado & Adinda';
       metaDesc = 'Dashboard manajemen portofolio dan undangan nikah.';
