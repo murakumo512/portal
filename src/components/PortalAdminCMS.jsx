@@ -885,22 +885,33 @@ export function PortalAdminCMS({
       {subTab === 'shortcuts' && (
         <div className="space-y-6">
           <div className="bg-white rounded-3xl border-2 border-stone-800 p-5 sm:p-6 doodle-shadow-lg space-y-4">
-            <div className="flex items-center justify-between gap-3 border-b border-stone-200 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
               <div>
                 <h3 className="text-lg font-black text-stone-900 flex items-center gap-2">
                   <Link2 className="w-5 h-5 text-emerald-600" />
                   <span>Tombol Shortcut Cepat di Bawah Kartu</span>
                 </h3>
-                <p className="text-xs text-stone-500">Tambah, ubah, urutkan, atau hapus tombol cepat (/ado, /adin, /nikah, atau tautan eksternal).</p>
+                <p className="text-xs text-stone-500">Tambah, ubah, urutkan, atau sembunyikan tombol cepat di bawah 2 kartu utama.</p>
               </div>
-              <button
-                type="button"
-                onClick={handleAddShortcut}
-                className="px-3.5 py-2 rounded-xl bg-stone-900 text-amber-200 text-xs font-black flex items-center gap-1.5 cursor-pointer hover:bg-stone-800"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Tambah Tombol</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 border border-stone-300 text-xs font-bold text-stone-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={p.background.showShortcuts === true}
+                    onChange={(e) => handleField('background', 'showShortcuts', e.target.checked)}
+                    className="w-4 h-4 accent-stone-900 cursor-pointer"
+                  />
+                  <span>Tampilkan di Portal</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleAddShortcut}
+                  className="px-3.5 py-2 rounded-xl bg-stone-900 text-amber-200 text-xs font-black flex items-center gap-1.5 cursor-pointer hover:bg-stone-800"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Tombol</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3">

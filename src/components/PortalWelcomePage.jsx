@@ -336,8 +336,8 @@ export function PortalWelcomePage({ navigateTo, portalData, weddingData, rielDat
           </div>
         )}
 
-        {/* QUICK SHORTCUT PILLS */}
-        {visibleShortcuts.length > 0 && (
+        {/* QUICK SHORTCUT PILLS (Hidden by default; toggleable in /admin) */}
+        {cfg.background.showShortcuts === true && visibleShortcuts.length > 0 && (
           <div className="mt-4 sm:mt-8 flex flex-wrap items-center justify-center gap-1.5 sm:gap-3">
             {visibleShortcuts.map((sc, idx) => (
               <button

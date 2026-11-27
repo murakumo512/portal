@@ -81,6 +81,7 @@ export const INITIAL_PORTAL_DATA = {
   ],
   customSections: [],
   background: {
+    showShortcuts: false,
     showAnimatedArt: true,
     artDensity: 'super_ramai',
     artSpeed: 'normal',
