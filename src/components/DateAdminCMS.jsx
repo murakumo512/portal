@@ -106,7 +106,7 @@ export function DateAdminCMS({ dateData, setDateData, saveDateToBackend, showToa
   const loadResponses = async () => {
     setLoadingResponses(true);
     try {
-      const res = await fetch('/api/date-responses');
+      const res = await fetch('/api/date-responses', { credentials: 'same-origin' });
       if (res.ok) {
         const list = await res.json();
         setResponses(Array.isArray(list) ? list : []);
@@ -123,7 +123,10 @@ export function DateAdminCMS({ dateData, setDateData, saveDateToBackend, showToa
 
   const handleDeleteResponse = async (id) => {
     try {
-      const res = await fetch(`/api/date-responses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const res = await fetch(`/api/date-responses/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      });
       if (res.ok) {
         setResponses((prev) => prev.filter((item) => item.id !== id));
         showToast('Jawaban dihapus.');

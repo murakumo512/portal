@@ -1292,13 +1292,36 @@ export default function App() {
     return '/';
   });
 
-  // Admin authentication state (username: riel, password: dinda)
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    return sessionStorage.getItem('riel_admin_auth') === 'true';
-  });
+  // Server-side Admin authentication state (verified via HttpOnly signed cookie)
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+
+  useEffect(() => {
+    if (routePath !== '/admin') {
+      setIsCheckingSession(false);
+      return;
+    }
+    let active = true;
+    setIsCheckingSession(true);
+    fetch('/api/admin/session', { credentials: 'same-origin' })
+      .then((res) => {
+        if (!active) return;
+        setIsAdminAuthenticated(res.ok);
+      })
+      .catch(() => {
+        if (!active) return;
+        setIsAdminAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setIsCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [routePath]);
 
   // Main Portfolio Data State (Riel)
   const [data, setData] = useState(() => {
@@ -1883,14 +1906,24 @@ export default function App() {
         siteSettings: nextSiteSettings || siteSettings
       };
       setFullBundle(payload);
-      await fetch('/api/portfolio/bundle', {
+      const putRes = await fetch('/api/portfolio/bundle', {
         method: 'PUT',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+      if (putRes.status === 401) {
+        setIsAdminAuthenticated(false);
+        showToast('Sesi admin habis atau belum login. Silakan login ulang.', 'error');
+        return;
+      }
+      if (!putRes.ok) {
+        throw new Error('Save failed');
+      }
       if (nextWeddingData) {
         await fetch('/api/portfolio/wedding', {
           method: 'PUT',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(nextWeddingData)
         }).catch(() => {});
@@ -1898,6 +1931,7 @@ export default function App() {
       if (nextPortalData) {
         await fetch('/api/portfolio/portal', {
           method: 'PUT',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(nextPortalData)
         }).catch(() => {});
@@ -2009,21 +2043,38 @@ export default function App() {
     showToast(`Format tampilan "${adindaData.sectionTitles?.[secId] || secId}" diubah ke Model ${layout === 'grid' ? 'Kotak' : 'Timeline'}!`);
   };
 
-  // Handle Admin Login (riel / dinda)
-  const handleAdminLogin = (e) => {
+  // Handle Admin Login (Verified Server-Side via HttpOnly Cookie)
+  const handleAdminLogin = async (e) => {
     e.preventDefault();
-    if (loginUsername.trim().toLowerCase() === 'riel' && loginPassword === 'dinda') {
-      sessionStorage.setItem('riel_admin_auth', 'true');
-      setIsAdminAuthenticated(true);
-      setLoginError('');
-      showToast('Selamat datang di Dashboard Admin, Riel!');
-    } else {
-      setLoginError('Username atau password salah! (Hint: riel / dinda)');
+    setLoginError('');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: loginUsername.trim(),
+          password: loginPassword,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setIsAdminAuthenticated(true);
+        setLoginPassword('');
+        setLoginError('');
+        showToast('Login berhasil! Sesi aman terenkripsi.');
+      } else {
+        setLoginError(body.error || 'Username atau password salah!');
+      }
+    } catch (_) {
+      setLoginError('Gagal terhubung ke server.');
     }
   };
 
-  const handleAdminLogout = () => {
-    sessionStorage.removeItem('riel_admin_auth');
+  const handleAdminLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (_) {}
     setIsAdminAuthenticated(false);
     setLoginUsername('');
     setLoginPassword('');
